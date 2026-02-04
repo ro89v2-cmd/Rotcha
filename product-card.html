@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Card - ระบบสั่งเครื่องดื่ม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Primary - Forest/Sage Green
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',  // Mint
+                            400: '#4A7C59',  // Sage (Main)
+                            500: '#2D5A3D',  // Forest
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        // Secondary - Coffee/Cream tones
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',   // Latte
+                            200: '#E8DCC4',   // Cream
+                            300: '#C4A77D',   // Caramel
+                            400: '#a68a5b',
+                            500: '#8b7049',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <button class="p-2 -ml-2 text-gray-600 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <h1 class="text-lg font-semibold text-gray-800">☕ เมนูเครื่องดื่ม</h1>
+            <button class="p-2 -mr-2 text-gray-600 hover:text-gray-800 relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span class="absolute -top-1 -right-1 bg-primary-400 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">2</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-4 pb-24">
+
+        <!-- Search Bar -->
+        <div class="relative mb-4">
+            <input
+                type="text"
+                placeholder="ค้นหาเมนู..."
+                class="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition"
+            >
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="category-container" class="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 scrollbar-hide">
+            <button onclick="filterByCategory(null)" class="category-btn active flex-shrink-0 px-4 py-2 bg-primary-400 text-white rounded-full text-sm font-medium transition hover:bg-primary-500">
+                ทั้งหมด
+            </button>
+            <!-- Categories will be loaded dynamically -->
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center py-8">
+            <div class="animate-spin w-8 h-8 border-4 border-primary-400 border-t-transparent rounded-full mx-auto mb-2"></div>
+            <p class="text-gray-500 text-sm">กำลังโหลดเมนู...</p>
+        </div>
+
+        <!-- Products Container -->
+        <div id="products-container" class="hidden">
+            <!-- All Menu Section -->
+            <section>
+                <h2 class="text-base font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <span>📋</span> <span id="section-title">เมนูทั้งหมด</span>
+                    <span id="product-count" class="text-sm font-normal text-gray-500"></span>
+                </h2>
+
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid grid-cols-2 gap-3">
+                    <!-- Products will be loaded dynamically -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden text-center py-12">
+                    <span class="text-5xl">🔍</span>
+                    <p class="text-gray-500 mt-2">ไม่พบเมนูที่ค้นหา</p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+        <div class="max-w-md mx-auto px-4 py-2 flex items-center justify-around">
+            <a href="product-card.html" class="flex flex-col items-center py-1 px-3 text-primary-500">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span class="text-xs mt-1 font-medium">หน้าแรก</span>
+            </a>
+            <a href="orders.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span class="text-xs mt-1">ออเดอร์</span>
+            </a>
+            <a href="cart.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600 relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span id="cart-badge" class="absolute -top-1 right-0 bg-red-500 text-white text-xs w-5 h-5 rounded-full items-center justify-center hidden">0</span>
+                <span class="text-xs mt-1">ตะกร้า</span>
+            </a>
+            <a href="wallet.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+                <span class="text-xs mt-1">Wallet</span>
+            </a>
+            <a href="#" onclick="logout()" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                <span class="text-xs mt-1">ออกระบบ</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Customize Bottom Sheet (Modal) -->
+    <div id="customizeSheet" class="fixed inset-0 z-50 hidden">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeCustomizeSheet()"></div>
+
+        <!-- Sheet Content -->
+        <div class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto animate-slide-up">
+            <!-- Drag Handle -->
+            <div class="sticky top-0 bg-white pt-3 pb-2 z-10">
+                <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto"></div>
+            </div>
+
+            <div class="px-4 pb-6">
+                <!-- Product Info -->
+                <div class="flex items-start gap-4 mb-6">
+                    <div id="sheet-product-image" class="w-24 h-24 bg-gradient-to-br from-secondary-100 to-secondary-200 rounded-2xl flex items-center justify-center text-5xl flex-shrink-0">
+                        ☕
+                    </div>
+                    <div class="flex-1">
+                        <h2 id="sheet-product-name" class="text-xl font-bold text-gray-800">อเมริกาโน่</h2>
+                        <p id="sheet-product-name-en" class="text-sm text-gray-500">Americano</p>
+                        <p id="sheet-product-desc" class="text-xs text-gray-400 mt-1">เอสเปรสโซ่เข้มข้นผสมน้ำร้อน กลมกล่อม</p>
+                        <p id="sheet-product-price" class="text-primary-500 font-bold text-xl mt-2">฿35</p>
+                    </div>
+                </div>
+
+                <!-- Temperature Selection -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                        <span>☕</span> ประเภท
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="temperature" value="hot" class="peer hidden" checked>
+                            <div class="p-4 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <span class="text-2xl">🔥</span>
+                                <p class="font-medium text-gray-800 mt-1">ร้อน</p>
+                                <p class="text-xs text-gray-500">+฿0</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="temperature" value="iced" class="peer hidden">
+                            <div class="p-4 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <span class="text-2xl">🧊</span>
+                                <p class="font-medium text-gray-800 mt-1">เย็น</p>
+                                <p class="text-xs text-gray-500">+฿0</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="temperature" value="blended" class="peer hidden">
+                            <div class="p-4 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <span class="text-2xl">🧋</span>
+                                <p class="font-medium text-gray-800 mt-1">ปั่น</p>
+                                <p class="text-xs text-gray-500">+฿10</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sweetness Selection -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                        <span>🍬</span> ระดับความหวาน
+                    </h3>
+                    <div class="grid grid-cols-4 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sweetness" value="0" class="peer hidden">
+                            <div class="py-3 px-2 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <p class="font-bold text-gray-800">0%</p>
+                                <p class="text-xs text-gray-500">ไม่หวาน</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sweetness" value="25" class="peer hidden">
+                            <div class="py-3 px-2 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <p class="font-bold text-gray-800">25%</p>
+                                <p class="text-xs text-gray-500">น้อย</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sweetness" value="50" class="peer hidden" checked>
+                            <div class="py-3 px-2 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <p class="font-bold text-gray-800">50%</p>
+                                <p class="text-xs text-gray-500">ปกติ</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sweetness" value="100" class="peer hidden">
+                            <div class="py-3 px-2 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                                <p class="font-bold text-gray-800">100%</p>
+                                <p class="text-xs text-gray-500">หวานมาก</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Milk Selection -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                        <span>🥛</span> ประเภทนม
+                    </h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="milk" value="regular" class="w-5 h-5 text-primary-500 focus:ring-primary-400" checked>
+                                <span class="font-medium text-gray-800">นมสด</span>
+                            </div>
+                            <span class="text-sm text-gray-500">+฿0</span>
+                        </label>
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="milk" value="oat" class="w-5 h-5 text-primary-500 focus:ring-primary-400">
+                                <div>
+                                    <span class="font-medium text-gray-800">นมโอ๊ต</span>
+                                    <span class="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Plant-based</span>
+                                </div>
+                            </div>
+                            <span class="text-sm text-primary-500 font-medium">+฿15</span>
+                        </label>
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="milk" value="almond" class="w-5 h-5 text-primary-500 focus:ring-primary-400">
+                                <div>
+                                    <span class="font-medium text-gray-800">นมอัลมอนด์</span>
+                                    <span class="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Plant-based</span>
+                                </div>
+                            </div>
+                            <span class="text-sm text-primary-500 font-medium">+฿15</span>
+                        </label>
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="milk" value="none" class="w-5 h-5 text-primary-500 focus:ring-primary-400">
+                                <span class="font-medium text-gray-800">ไม่ใส่นม</span>
+                            </div>
+                            <span class="text-sm text-gray-500">+฿0</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Toppings -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                        <span>🍫</span> ท็อปปิ้งเพิ่มเติม <span class="text-sm font-normal text-gray-500">(เลือกได้หลายอย่าง)</span>
+                    </h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" name="topping" value="shot" class="w-5 h-5 text-primary-500 rounded focus:ring-primary-400">
+                                <span class="font-medium text-gray-800">ช็อตเพิ่ม (เข้มกว่าเดิม)</span>
+                            </div>
+                            <span class="text-sm text-primary-500 font-medium">+฿15</span>
+                        </label>
+                        <label class="flex items-center justify-between p-4 border-2 border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-primary-400 has-[:checked]:bg-primary-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="checkbox" name="topping" value="pearl" class="w-5 h-5 text-primary-500 rounded focus:ring-primary-400">
+                                <span class="font-medium text-gray-800">ไข่มุก</span>
+                            </div>
+                            <span class="text-sm text-primary-500 font-medium">+฿10</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                        <span>📝</span> หมายเหตุถึงบาริสต้า
+                    </h3>
+                    <textarea
+                        placeholder="เช่น ใส่น้ำแข็งน้อย, ไม่เอาหลอด..."
+                        class="w-full p-4 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-400 resize-none transition"
+                        rows="2"
+                    ></textarea>
+                </div>
+
+                <!-- Quantity & Add to Cart -->
+                <div class="sticky bottom-0 bg-white pt-4 border-t border-gray-100">
+                    <div class="flex items-center justify-center gap-6 mb-4">
+                        <button onclick="decreaseQuantity()" class="w-12 h-12 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full flex items-center justify-center text-2xl font-bold transition active:scale-95">
+                            −
+                        </button>
+                        <span id="quantityDisplay" class="text-2xl font-bold text-gray-800 w-8 text-center">1</span>
+                        <button onclick="increaseQuantity()" class="w-12 h-12 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full flex items-center justify-center text-2xl font-bold transition active:scale-95">
+                            +
+                        </button>
+                    </div>
+
+                    <button onclick="addToCart()" class="w-full py-4 bg-primary-400 hover:bg-primary-500 text-white font-semibold rounded-2xl flex items-center justify-center gap-3 transition active:scale-[0.98]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        เพิ่มลงตะกร้า
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Hide scrollbar for category pills */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animation for bottom sheet */
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+    </style>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+
+    <script>
+        let products = [];
+        let allProducts = [];
+        let categories = [];
+        let selectedProduct = null;
+        let selectedCategoryId = null;
+        let quantity = 1;
+        let searchQuery = '';
+
+        // Product emoji mapping based on category
+        const categoryEmojis = {
+            'กาแฟ': '☕',
+            'ชา': '🍵',
+            'ปั่น': '🧋',
+            'นม': '🥛',
+            'อื่นๆ': '🧃'
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check authentication
+            if (!UIHelpers.checkAuth()) return;
+
+            // Update cart badge
+            CartService.updateCartBadge();
+
+            // Setup search
+            setupSearch();
+
+            // Load data from API
+            await loadCategories();
+            await loadProducts();
+        });
+
+        // Setup search functionality
+        function setupSearch() {
+            const searchInput = document.querySelector('input[placeholder="ค้นหาเมนู..."]');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.toLowerCase();
+                    filterAndRenderProducts();
+                });
+            }
+        }
+
+        // Load categories from API
+        async function loadCategories() {
+            try {
+                categories = await CategoriesAPI.getAll();
+                renderCategories();
+            } catch (error) {
+                console.log('Using default categories', error);
+            }
+        }
+
+        // Load products from API
+        async function loadProducts() {
+            try {
+                allProducts = await ProductsAPI.getAll();
+                products = [...allProducts];
+                document.getElementById('loading-state').classList.add('hidden');
+                document.getElementById('products-container').classList.remove('hidden');
+                renderProducts();
+            } catch (error) {
+                console.log('API not available', error);
+                document.getElementById('loading-state').innerHTML = `
+                    <span class="text-5xl">⚠️</span>
+                    <p class="text-gray-500 mt-2">ไม่สามารถโหลดเมนูได้</p>
+                    <p class="text-gray-400 text-xs mt-1">กรุณาตรวจสอบว่าเซิร์ฟเวอร์กำลังทำงาน</p>
+                    <button onclick="location.reload()" class="mt-4 px-4 py-2 bg-primary-400 text-white rounded-lg text-sm">ลองใหม่</button>
+                `;
+            }
+        }
+
+        // Filter by category
+        function filterByCategory(categoryId) {
+            selectedCategoryId = categoryId;
+
+            // Update category button styles
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-primary-400', 'text-white');
+                btn.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-700');
+            });
+
+            event.target.classList.remove('bg-white', 'border', 'border-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-primary-400', 'text-white');
+
+            filterAndRenderProducts();
+        }
+
+        // Filter and render products
+        function filterAndRenderProducts() {
+            let filtered = [...allProducts];
+
+            // Filter by category
+            if (selectedCategoryId) {
+                filtered = filtered.filter(p => p.category_id === selectedCategoryId);
+            }
+
+            // Filter by search
+            if (searchQuery) {
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    (p.description && p.description.toLowerCase().includes(searchQuery))
+                );
+            }
+
+            products = filtered;
+            renderProducts();
+        }
+
+        // Render categories
+        function renderCategories() {
+            const container = document.getElementById('category-container');
+            if (!categories.length) return;
+
+            categories.forEach(cat => {
+                const emoji = categoryEmojis[cat.name] || '🍹';
+                const btn = document.createElement('button');
+                btn.className = 'category-btn flex-shrink-0 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-full text-sm font-medium transition hover:bg-gray-50';
+                btn.onclick = (e) => filterByCategory(cat.id);
+                btn.textContent = `${emoji} ${cat.name}`;
+                container.appendChild(btn);
+            });
+        }
+
+        // Get emoji for product
+        function getProductEmoji(product) {
+            if (product.category) {
+                return categoryEmojis[product.category.name] || '🍹';
+            }
+            // Fallback based on name
+            const name = product.name.toLowerCase();
+            if (name.includes('กาแฟ') || name.includes('ลาเต้') || name.includes('อเมริกาโน') || name.includes('คาปูชิโน') || name.includes('มอคค่า')) return '☕';
+            if (name.includes('ชา') || name.includes('มัทฉะ')) return '🍵';
+            if (name.includes('ปั่น')) return '🧋';
+            if (name.includes('นม') || name.includes('โกโก้')) return '🥛';
+            return '🍹';
+        }
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countSpan = document.getElementById('product-count');
+
+            countSpan.textContent = `(${products.length} รายการ)`;
+
+            if (products.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = products.map(product => {
+                const emoji = getProductEmoji(product);
+                const isAvailable = product.is_available !== false;
+
+                if (!isAvailable) {
+                    return `
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden opacity-60">
+                            <div class="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-5xl relative">
+                                ${emoji}
+                                <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                    <span class="bg-red-500 text-white text-xs px-3 py-1 rounded-full font-medium">
+                                        หมดชั่วคราว
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <h3 class="font-semibold text-gray-500 text-sm">${product.name}</h3>
+                                <p class="text-xs text-gray-400 mt-0.5 line-clamp-1">${product.description || ''}</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-gray-400 font-bold">฿${product.price}</span>
+                                    <button disabled class="w-8 h-8 bg-gray-300 text-white rounded-full flex items-center justify-center cursor-not-allowed">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden group cursor-pointer hover:shadow-md transition" onclick="openCustomizeSheet(${product.id})">
+                        <div class="aspect-square bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center text-5xl relative">
+                            ${emoji}
+                            ${product.is_popular ? `
+                            <span class="absolute top-2 left-2 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">
+                                ขายดี
+                            </span>
+                            ` : ''}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-gray-800 text-sm">${product.name}</h3>
+                            <p class="text-xs text-gray-500 mt-0.5 line-clamp-1">${product.description || ''}</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-primary-500 font-bold">฿${product.price}</span>
+                                <button class="w-8 h-8 bg-primary-400 hover:bg-primary-500 text-white rounded-full flex items-center justify-center transition active:scale-95" onclick="event.stopPropagation(); quickAddToCart(${product.id})">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Quick add to cart (without customization)
+        function quickAddToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            CartService.addItem(product, 1, {
+                temperature: 'iced',
+                sweetness: '50',
+                milk: 'regular',
+                toppings: []
+            });
+            UIHelpers.showToast('เพิ่มลงตะกร้าแล้ว');
+        }
+
+        // Open customize sheet
+        function openCustomizeSheet(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            selectedProduct = product;
+            quantity = 1;
+
+            // Update sheet with product info
+            const emoji = getProductEmoji(product);
+            document.getElementById('sheet-product-image').innerHTML = emoji;
+            document.getElementById('sheet-product-name').textContent = product.name;
+            document.getElementById('sheet-product-name-en').textContent = product.name_en || '';
+            document.getElementById('sheet-product-desc').textContent = product.description || '';
+            document.getElementById('sheet-product-price').textContent = `฿${product.price}`;
+
+            // Reset form
+            document.querySelector('input[name="temperature"][value="hot"]').checked = true;
+            document.querySelector('input[name="sweetness"][value="50"]').checked = true;
+            document.querySelector('input[name="milk"][value="regular"]').checked = true;
+            document.querySelectorAll('input[name="topping"]').forEach(cb => cb.checked = false);
+            updateQuantityDisplay();
+
+            document.getElementById('customizeSheet').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCustomizeSheet() {
+            document.getElementById('customizeSheet').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            selectedProduct = null;
+        }
+
+        // Calculate total price with customizations
+        function calculateTotalPrice() {
+            if (!selectedProduct) return 0;
+
+            let price = selectedProduct.price;
+            const temperature = document.querySelector('input[name="temperature"]:checked')?.value;
+            const milk = document.querySelector('input[name="milk"]:checked')?.value;
+            const toppings = Array.from(document.querySelectorAll('input[name="topping"]:checked')).map(t => t.value);
+
+            if (temperature === 'blended') price += 10;
+            if (milk === 'oat' || milk === 'almond') price += 15;
+            if (toppings.includes('shot')) price += 15;
+            if (toppings.includes('pearl')) price += 10;
+
+            return price * quantity;
+        }
+
+        // Add to cart
+        function addToCart() {
+            if (!selectedProduct) return;
+
+            const temperature = document.querySelector('input[name="temperature"]:checked')?.value || 'hot';
+            const sweetness = document.querySelector('input[name="sweetness"]:checked')?.value || '50';
+            const milk = document.querySelector('input[name="milk"]:checked')?.value || 'regular';
+            const toppings = Array.from(document.querySelectorAll('input[name="topping"]:checked')).map(t => t.value);
+            const notes = document.querySelector('textarea')?.value || '';
+
+            const customizations = {
+                temperature,
+                sweetness,
+                milk,
+                toppings,
+                notes
+            };
+
+            // Calculate price per item
+            let unitPrice = selectedProduct.price;
+            if (temperature === 'blended') unitPrice += 10;
+            if (milk === 'oat' || milk === 'almond') unitPrice += 15;
+            if (toppings.includes('shot')) unitPrice += 15;
+            if (toppings.includes('pearl')) unitPrice += 10;
+
+            const productWithPrice = {
+                ...selectedProduct,
+                price: unitPrice
+            };
+
+            CartService.addItem(productWithPrice, quantity, customizations);
+            UIHelpers.showToast(`เพิ่ม ${selectedProduct.name} x${quantity} ลงตะกร้าแล้ว`);
+            closeCustomizeSheet();
+        }
+
+        // Quantity controls
+        function decreaseQuantity() {
+            if (quantity > 1) {
+                quantity--;
+                updateQuantityDisplay();
+            }
+        }
+
+        function increaseQuantity() {
+            if (quantity < 10) {
+                quantity++;
+                updateQuantityDisplay();
+            }
+        }
+
+        function updateQuantityDisplay() {
+            document.getElementById('quantityDisplay').textContent = quantity;
+        }
+
+        // Close on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCustomizeSheet();
+            }
+        });
+
+        // Logout function
+        function logout() {
+            TokenService.logout();
+        }
+    </script>
+
+</body>
+</html>

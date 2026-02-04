@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการเมนู - Menu Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',
+                            400: '#4A7C59',
+                            500: '#2D5A3D',
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',
+                            200: '#E8DCC4',
+                            300: '#C4A77D',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-primary-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">☕</span>
+                    <div>
+                        <h1 class="text-lg font-bold">🍽️ จัดการเมนู</h1>
+                        <p class="text-xs text-primary-200">Menu Management</p>
+                    </div>
+                </div>
+
+                <button onclick="openAddModal()" class="flex items-center gap-2 bg-white text-primary-600 px-4 py-2 rounded-lg font-medium hover:bg-primary-50 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span class="hidden sm:inline">เพิ่มเมนู</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Navigation -->
+        <div class="bg-primary-600">
+            <div class="max-w-7xl mx-auto px-4">
+                <nav class="flex gap-1 overflow-x-auto">
+                    <a href="admin-orders.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        📋 ออเดอร์
+                    </a>
+                    <a href="admin-menu.html" class="px-4 py-2 text-sm font-medium text-white bg-primary-700 rounded-t-lg">
+                        🍽️ เมนู
+                    </a>
+                    <a href="admin-inventory.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        📦 สต็อก
+                    </a>
+                    <a href="admin-reports.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        📊 รายงาน
+                    </a>
+                    <a href="#" onclick="logout()" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        🚪 ออก
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="bg-white border-b shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <p id="stat-total" class="text-3xl font-bold text-gray-800">0</p>
+                    <p class="text-sm text-gray-500">เมนูทั้งหมด</p>
+                </div>
+                <div class="text-center">
+                    <p id="stat-available" class="text-3xl font-bold text-green-600">0</p>
+                    <p class="text-sm text-gray-500">พร้อมขาย</p>
+                </div>
+                <div class="text-center">
+                    <p id="stat-unavailable" class="text-3xl font-bold text-red-600">0</p>
+                    <p class="text-sm text-gray-500">ปิดชั่วคราว</p>
+                </div>
+                <div class="text-center">
+                    <p id="stat-categories" class="text-3xl font-bold text-primary-600">0</p>
+                    <p class="text-sm text-gray-500">หมวดหมู่</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <div class="relative flex-1">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="ค้นหาเมนู..."
+                    onkeyup="searchMenu()"
+                    class="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                >
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+
+            <select id="categoryFilter" onchange="filterCategory()" class="px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400">
+                <option value="">ทุกหมวดหมู่</option>
+                <option value="coffee">☕ กาแฟ</option>
+                <option value="tea">🍵 ชา</option>
+                <option value="frappe">🧋 ปั่น</option>
+                <option value="others">🧃 อื่นๆ</option>
+            </select>
+
+            <select class="px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-400">
+                <option>ทุกสถานะ</option>
+                <option>🟢 พร้อมขาย</option>
+                <option>🔴 ปิดชั่วคราว</option>
+            </select>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center py-12">
+            <div class="animate-spin w-8 h-8 border-4 border-primary-400 border-t-transparent rounded-full mx-auto mb-2"></div>
+            <p class="text-gray-500">กำลังโหลดเมนู...</p>
+        </div>
+
+        <!-- Products Container -->
+        <div id="products-container" class="hidden">
+            <!-- Products will be rendered here dynamically -->
+        </div>
+
+    </main>
+
+    <!-- Add Menu Modal -->
+    <div id="addModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">➕ เพิ่มเมนูใหม่</h2>
+                    <button onclick="closeAddModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form onsubmit="addMenu(event)">
+                    <div class="space-y-4">
+                        <!-- Image Upload -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">รูปภาพ</label>
+                            <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-primary-400 transition cursor-pointer">
+                                <span class="text-4xl">📷</span>
+                                <p class="text-sm text-gray-500 mt-2">คลิกเพื่ออัปโหลด หรือลากไฟล์มาวาง</p>
+                                <p class="text-xs text-gray-400">PNG, JPG ไม่เกิน 2MB</p>
+                            </div>
+                        </div>
+
+                        <!-- Name TH -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อเมนู (ภาษาไทย) <span class="text-red-500">*</span></label>
+                            <input type="text" id="addNameTh" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400" placeholder="เช่น ลาเต้">
+                        </div>
+
+                        <!-- Name EN -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อเมนู (ภาษาอังกฤษ)</label>
+                            <input type="text" id="addNameEn" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400" placeholder="เช่น Latte">
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">หมวดหมู่ <span class="text-red-500">*</span></label>
+                            <select id="addCategory" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400">
+                                <option value="">เลือกหมวดหมู่</option>
+                                <option value="coffee">☕ กาแฟ</option>
+                                <option value="tea">🍵 ชา</option>
+                                <option value="frappe">🧋 ปั่น</option>
+                                <option value="others">🧃 อื่นๆ</option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ราคา (บาท) <span class="text-red-500">*</span></label>
+                            <input type="number" id="addPrice" required min="0" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400" placeholder="45">
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">รายละเอียด</label>
+                            <textarea id="addDescription" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 resize-none" rows="2" placeholder="เช่น กาแฟเอสเปรสโซ่ผสมนมสด"></textarea>
+                        </div>
+
+                        <!-- Available -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">พร้อมขาย</p>
+                                <p class="text-xs text-gray-500">เปิดให้ลูกค้าสั่งได้</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="addAvailable" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition mt-6">
+                        เพิ่มเมนู
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Menu Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-800">✏️ แก้ไขเมนู</h2>
+                    <button onclick="closeEditModal()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form onsubmit="saveEdit(event)">
+                    <div class="space-y-4">
+                        <!-- Name TH -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อเมนู (ภาษาไทย) <span class="text-red-500">*</span></label>
+                            <input type="text" id="editNameTh" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400">
+                        </div>
+
+                        <!-- Name EN -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ชื่อเมนู (ภาษาอังกฤษ)</label>
+                            <input type="text" id="editNameEn" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400">
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">หมวดหมู่ <span class="text-red-500">*</span></label>
+                            <select id="editCategory" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400">
+                                <option value="coffee">☕ กาแฟ</option>
+                                <option value="tea">🍵 ชา</option>
+                                <option value="frappe">🧋 ปั่น</option>
+                                <option value="others">🧃 อื่นๆ</option>
+                            </select>
+                        </div>
+
+                        <!-- Price -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">ราคา (บาท) <span class="text-red-500">*</span></label>
+                            <input type="number" id="editPrice" required min="0" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400">
+                        </div>
+
+                        <!-- Available -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">พร้อมขาย</p>
+                                <p class="text-xs text-gray-500">เปิดให้ลูกค้าสั่งได้</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="editAvailable" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button type="button" onclick="closeEditModal()" class="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="flex-1 py-4 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition">
+                            บันทึก
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-3xl">🗑️</span>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">ลบเมนู?</h2>
+            <p class="text-gray-500 mb-6">ต้องการลบ "<span id="deleteMenuName"></span>" หรือไม่?</p>
+
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmDelete()" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition">
+                    ลบเมนู
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg hidden z-50">
+        <span id="toast-message">สำเร็จ!</span>
+    </div>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+    <script>
+        let products = [];
+        let categories = [];
+        let editingProductId = null;
+        let deletingProductId = null;
+        let searchQuery = '';
+        let selectedCategoryId = null;
+
+        // Category emoji mapping
+        const categoryEmojis = {
+            'กาแฟ': '☕',
+            'ชา': '🍵',
+            'ปั่น': '🧋',
+            'นม': '🥛',
+            'อื่นๆ': '🧃'
+        };
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!UIHelpers.checkAuth()) return;
+            if (!UIHelpers.checkAdmin()) return;
+            await loadData();
+        });
+
+        async function loadData() {
+            try {
+                products = await ProductsAPI.getAll();
+                categories = await CategoriesAPI.getAll();
+                updateStats();
+                renderCategoryFilter();
+                renderProducts();
+                document.getElementById('loading-state').classList.add('hidden');
+                document.getElementById('products-container').classList.remove('hidden');
+            } catch (error) {
+                console.log('Error loading data:', error);
+                document.getElementById('loading-state').innerHTML = `
+                    <p class="text-red-500">เกิดข้อผิดพลาดในการโหลดข้อมูล</p>
+                    <button onclick="location.reload()" class="mt-2 px-4 py-2 bg-primary-500 text-white rounded-lg">ลองใหม่</button>
+                `;
+            }
+        }
+
+        function updateStats() {
+            const total = products.length;
+            const available = products.filter(p => p.is_available).length;
+            const unavailable = total - available;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-available').textContent = available;
+            document.getElementById('stat-unavailable').textContent = unavailable;
+            document.getElementById('stat-categories').textContent = categories.length;
+        }
+
+        function renderCategoryFilter() {
+            const select = document.getElementById('categoryFilter');
+            select.innerHTML = '<option value="">ทุกหมวดหมู่</option>';
+            categories.forEach(cat => {
+                const emoji = categoryEmojis[cat.name] || '🍹';
+                select.innerHTML += `<option value="${cat.id}">${emoji} ${cat.name}</option>`;
+            });
+
+            // Also update add/edit modal category selects
+            const addSelect = document.getElementById('addCategory');
+            const editSelect = document.getElementById('editCategory');
+            const catOptions = categories.map(cat => {
+                const emoji = categoryEmojis[cat.name] || '🍹';
+                return `<option value="${cat.id}">${emoji} ${cat.name}</option>`;
+            }).join('');
+
+            addSelect.innerHTML = '<option value="">เลือกหมวดหมู่</option>' + catOptions;
+            editSelect.innerHTML = catOptions;
+        }
+
+        function getProductEmoji(product) {
+            const cat = categories.find(c => c.id === product.category_id);
+            if (cat) return categoryEmojis[cat.name] || '🍹';
+            return '🍹';
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            let filteredProducts = [...products];
+
+            // Filter by search
+            if (searchQuery) {
+                filteredProducts = filteredProducts.filter(p =>
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    (p.description && p.description.toLowerCase().includes(searchQuery))
+                );
+            }
+
+            // Filter by category
+            if (selectedCategoryId) {
+                filteredProducts = filteredProducts.filter(p => p.category_id == selectedCategoryId);
+            }
+
+            // Group by category
+            const grouped = {};
+            filteredProducts.forEach(p => {
+                if (!grouped[p.category_id]) {
+                    grouped[p.category_id] = [];
+                }
+                grouped[p.category_id].push(p);
+            });
+
+            let html = '';
+            for (const catId in grouped) {
+                const cat = categories.find(c => c.id == catId);
+                const catName = cat ? cat.name : 'อื่นๆ';
+                const emoji = categoryEmojis[catName] || '🍹';
+                const items = grouped[catId];
+
+                html += `
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <span>${emoji}</span> ${catName}
+                                <span class="text-sm font-normal text-gray-500">(${items.length} เมนู)</span>
+                            </h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${items.map(p => renderProductCard(p)).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (filteredProducts.length === 0) {
+                html = `
+                    <div class="text-center py-12">
+                        <span class="text-5xl">🔍</span>
+                        <p class="text-gray-500 mt-2">ไม่พบเมนูที่ค้นหา</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderProductCard(product) {
+            const emoji = getProductEmoji(product);
+            const isAvailable = product.is_available;
+
+            if (!isAvailable) {
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border-2 border-red-200 overflow-hidden opacity-60 menu-item" data-name="${product.name}">
+                        <div class="flex">
+                            <div class="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-4xl flex-shrink-0 relative">
+                                ${emoji}
+                                <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                                    <span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">ปิด</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 p-3">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <h3 class="font-semibold text-gray-500">${product.name}</h3>
+                                        <p class="text-xs text-gray-400">${product.description || ''}</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" onchange="toggleAvailability(${product.id}, this.checked)" class="sr-only peer">
+                                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-lg font-bold text-gray-400">฿${product.price}</span>
+                                    <div class="flex gap-1">
+                                        <button onclick="openEditModal(${product.id})" class="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
+                                        </button>
+                                        <button onclick="deleteMenu(${product.id}, '${product.name}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden menu-item" data-name="${product.name}">
+                    <div class="flex">
+                        <div class="w-24 h-24 bg-gradient-to-br from-secondary-100 to-secondary-200 flex items-center justify-center text-4xl flex-shrink-0">
+                            ${emoji}
+                        </div>
+                        <div class="flex-1 p-3">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">${product.name}</h3>
+                                    <p class="text-xs text-gray-500">${product.description || ''}</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked onchange="toggleAvailability(${product.id}, this.checked)" class="sr-only peer">
+                                    <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-lg font-bold text-primary-600">฿${product.price}</span>
+                                <div class="flex gap-1">
+                                    <button onclick="openEditModal(${product.id})" class="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="deleteMenu(${product.id}, '${product.name}')" class="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Toggle product availability
+        async function toggleAvailability(productId, isAvailable) {
+            try {
+                await ProductsAPI.update(productId, { is_available: isAvailable });
+                const product = products.find(p => p.id === productId);
+                if (product) product.is_available = isAvailable;
+                updateStats();
+                showToast(isAvailable ? '✅ เปิดขายแล้ว' : '🔴 ปิดขายแล้ว');
+            } catch (error) {
+                showToast('❌ ' + (error.message || 'เกิดข้อผิดพลาด'));
+                await loadData(); // Reload to reset state
+            }
+        }
+
+        // Search
+        function searchMenu() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            renderProducts();
+        }
+
+        // Filter by category
+        function filterCategory() {
+            selectedCategoryId = document.getElementById('categoryFilter').value;
+            renderProducts();
+        }
+
+        // Add Modal
+        function openAddModal() {
+            editingProductId = null;
+            document.getElementById('addNameTh').value = '';
+            document.getElementById('addNameEn').value = '';
+            document.getElementById('addPrice').value = '';
+            document.getElementById('addDescription').value = '';
+            document.getElementById('addCategory').value = '';
+            document.getElementById('addAvailable').checked = true;
+            document.getElementById('addModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        async function addMenu(e) {
+            e.preventDefault();
+            const name = document.getElementById('addNameTh').value;
+            const description = document.getElementById('addDescription')?.value || document.getElementById('addNameEn').value;
+            const price = parseFloat(document.getElementById('addPrice').value);
+            const categoryId = parseInt(document.getElementById('addCategory').value);
+            const isAvailable = document.getElementById('addAvailable').checked;
+
+            if (!name || !price || !categoryId) {
+                showToast('❌ กรุณากรอกข้อมูลให้ครบ');
+                return;
+            }
+
+            try {
+                await ProductsAPI.create({
+                    name: name,
+                    description: description,
+                    price: price,
+                    category_id: categoryId,
+                    is_available: isAvailable
+                });
+                closeAddModal();
+                showToast('✅ เพิ่มเมนู "' + name + '" สำเร็จ!');
+                await loadData();
+            } catch (error) {
+                showToast('❌ ' + (error.message || 'เกิดข้อผิดพลาด'));
+            }
+        }
+
+        // Edit Modal
+        function openEditModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            editingProductId = productId;
+            document.getElementById('editNameTh').value = product.name;
+            document.getElementById('editNameEn').value = product.description || '';
+            document.getElementById('editPrice').value = product.price;
+            document.getElementById('editCategory').value = product.category_id;
+            document.getElementById('editAvailable').checked = product.is_available;
+            document.getElementById('editModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            editingProductId = null;
+        }
+
+        async function saveEdit(e) {
+            e.preventDefault();
+            if (!editingProductId) return;
+
+            const name = document.getElementById('editNameTh').value;
+            const description = document.getElementById('editNameEn').value;
+            const price = parseFloat(document.getElementById('editPrice').value);
+            const categoryId = parseInt(document.getElementById('editCategory').value);
+            const isAvailable = document.getElementById('editAvailable').checked;
+
+            try {
+                await ProductsAPI.update(editingProductId, {
+                    name: name,
+                    description: description,
+                    price: price,
+                    category_id: categoryId,
+                    is_available: isAvailable
+                });
+                closeEditModal();
+                showToast('✅ บันทึก "' + name + '" สำเร็จ!');
+                await loadData();
+            } catch (error) {
+                showToast('❌ ' + (error.message || 'เกิดข้อผิดพลาด'));
+            }
+        }
+
+        // Delete Modal
+        function deleteMenu(productId, name) {
+            deletingProductId = productId;
+            document.getElementById('deleteMenuName').textContent = name;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            deletingProductId = null;
+        }
+
+        async function confirmDelete() {
+            if (!deletingProductId) return;
+
+            try {
+                await ProductsAPI.delete(deletingProductId);
+                closeDeleteModal();
+                showToast('🗑️ ลบเมนูสำเร็จ');
+                await loadData();
+            } catch (error) {
+                showToast('❌ ' + (error.message || 'เกิดข้อผิดพลาด'));
+            }
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function logout() {
+            TokenService.logout();
+        }
+    </script>
+
+</body>
+</html>

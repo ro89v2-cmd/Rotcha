@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตะกร้าสินค้า - Checkout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',
+                            400: '#4A7C59',
+                            500: '#2D5A3D',
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',
+                            200: '#E8DCC4',
+                            300: '#C4A77D',
+                            400: '#a68a5b',
+                            500: '#8b7049',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+
+        /* Swipe to delete */
+        .swipe-container {
+            overflow: hidden;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-48">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="product-card.html" class="p-2 -ml-2 hover:bg-gray-100 rounded-lg transition">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+                <h1 class="text-lg font-bold text-gray-800">🛒 ตะกร้าของฉัน</h1>
+            </div>
+            <button onclick="clearCart()" class="text-sm text-red-500 hover:text-red-600 font-medium">
+                ล้างทั้งหมด
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-4">
+
+        <!-- Cart Items -->
+        <div id="cartItems" class="space-y-3 mb-6">
+            <!-- Items will be rendered here -->
+        </div>
+
+        <!-- Add More -->
+        <a href="product-card.html" class="block bg-white rounded-2xl shadow-sm border-2 border-dashed border-gray-200 p-4 text-center hover:border-primary-300 hover:bg-primary-50 transition mb-6">
+            <div class="flex items-center justify-center gap-2 text-gray-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span class="font-medium">เพิ่มเมนูอีก</span>
+            </div>
+        </a>
+
+        <!-- Promo Code -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
+                    <span class="text-xl">🎟️</span>
+                </div>
+                <input
+                    type="text"
+                    placeholder="ใส่โค้ดส่วนลด"
+                    class="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-primary-400 transition"
+                >
+                <button onclick="applyPromo()" class="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-lg transition">
+                    ใช้
+                </button>
+            </div>
+            <!-- Applied Promo -->
+            <div id="appliedPromo" class="hidden mt-3 p-3 bg-green-50 rounded-xl border border-green-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-green-600">✓</span>
+                        <span id="promoText" class="text-sm font-medium text-green-700">โค้ดส่วนลด</span>
+                    </div>
+                    <button onclick="removePromo()" class="text-sm text-red-500 hover:text-red-600">
+                        ลบ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
+            <h2 class="font-bold text-gray-800 mb-4">📋 สรุปคำสั่งซื้อ</h2>
+
+            <div class="space-y-3 text-sm">
+                <div id="orderSummaryItems" class="space-y-2">
+                    <!-- Items summary -->
+                </div>
+
+                <div class="border-t pt-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">ราคารวม</span>
+                        <span id="subtotal" class="text-gray-700">฿0</span>
+                    </div>
+                    <div class="flex justify-between text-green-600">
+                        <span>ส่วนลด</span>
+                        <span id="discount">฿0</span>
+                    </div>
+                </div>
+
+                <div class="border-t pt-3">
+                    <div class="flex justify-between items-end">
+                        <span class="font-semibold text-gray-800">ยอดชำระ</span>
+                        <span id="finalTotal" class="text-2xl font-bold text-primary-600">฿0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stamp Card Progress -->
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-4 border border-amber-200 mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">⭐</span>
+                    <span class="font-semibold text-amber-800">สะสมแต้ม</span>
+                </div>
+                <span class="text-sm text-amber-700">8/10 แก้ว</span>
+            </div>
+            <div class="flex gap-1 mb-2">
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-400 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-200 rounded-full"></div>
+                <div class="flex-1 h-2 bg-amber-200 rounded-full"></div>
+            </div>
+            <p class="text-xs text-amber-700">อีก 2 แก้ว รับฟรี 1 แก้ว! 🎉</p>
+        </div>
+
+    </main>
+
+    <!-- Bottom Checkout Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-50">
+        <div class="max-w-md mx-auto p-4">
+
+            <!-- Payment Method Selection -->
+            <div class="mb-4">
+                <p class="text-sm font-medium text-gray-700 mb-2">วิธีชำระเงิน</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment" value="wallet" class="peer hidden" checked>
+                        <div class="p-3 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                            <span class="text-xl">👛</span>
+                            <p class="text-xs font-medium text-gray-700 mt-1">Wallet</p>
+                            <p id="walletBalance" class="text-xs text-gray-500">฿0</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment" value="credit" class="peer hidden">
+                        <div class="p-3 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                            <span class="text-xl">📱</span>
+                            <p class="text-xs font-medium text-gray-700 mt-1">เครดิต</p>
+                            <p id="creditAvail" class="text-xs text-gray-500">฿0</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment" value="cash" class="peer hidden">
+                        <div class="p-3 border-2 border-gray-200 rounded-xl text-center transition peer-checked:border-primary-400 peer-checked:bg-primary-50">
+                            <span class="text-xl">💵</span>
+                            <p class="text-xs font-medium text-gray-700 mt-1">หน้าร้าน</p>
+                            <p class="text-xs text-gray-500">เงินสด</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Checkout Button -->
+            <button onclick="checkout()" class="w-full py-4 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-2xl flex items-center justify-center gap-3 transition active:scale-[0.98] shadow-lg shadow-primary-500/25">
+                <span>สั่งเลย</span>
+                <span id="checkoutTotal" class="bg-white/20 px-3 py-1 rounded-full text-sm">฿0</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm text-center p-8">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-5xl">✅</span>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">สั่งสำเร็จ!</h2>
+            <p class="text-gray-500 mb-6">ออเดอร์ <span id="orderNumber">#---</span> กำลังเตรียม</p>
+
+            <!-- Order Status -->
+            <div class="bg-gray-50 rounded-2xl p-4 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-amber-400 rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm">1</span>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">รอรับออเดอร์</span>
+                    </div>
+                    <span class="text-xs text-gray-400">รอสักครู่...</span>
+                </div>
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 rounded-full animate-pulse" style="width: 33%"></div>
+                </div>
+            </div>
+
+            <!-- Estimated Time -->
+            <div class="flex items-center justify-center gap-2 text-gray-500 mb-6">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>ใช้เวลาประมาณ 5-10 นาที</span>
+            </div>
+
+            <div class="flex gap-3">
+                <a href="product-card.html" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition text-center">
+                    กลับหน้าหลัก
+                </a>
+                <button onclick="trackOrder()" class="flex-1 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition">
+                    ติดตามออเดอร์
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div id="emptyCart" class="hidden">
+        <div class="max-w-md mx-auto px-4 py-20 text-center">
+            <div class="text-8xl mb-4">🛒</div>
+            <h2 class="text-xl font-bold text-gray-800 mb-2">ตะกร้าว่างเปล่า</h2>
+            <p class="text-gray-500 mb-6">ยังไม่มีสินค้าในตะกร้า</p>
+            <a href="product-card.html" class="inline-block px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition">
+                ไปเลือกเมนู
+            </a>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg hidden z-50">
+        <span id="toast-message">สำเร็จ!</span>
+    </div>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+
+    <script>
+        let cart = [];
+        let user = null;
+        let promoDiscount = 0;
+        let promoCode = '';
+
+        // Get emoji for product
+        function getProductEmoji(name) {
+            const n = name.toLowerCase();
+            if (n.includes('กาแฟ') || n.includes('ลาเต้') || n.includes('อเมริกาโน') || n.includes('คาปูชิโน') || n.includes('มอคค่า') || n.includes('เอสเปรสโซ')) return '☕';
+            if (n.includes('ชา') || n.includes('มัทฉะ')) return '🍵';
+            if (n.includes('ปั่น') || n.includes('สมูทตี้')) return '🧋';
+            if (n.includes('นม') || n.includes('โกโก้') || n.includes('ช็อกโกแลต')) return '🥛';
+            return '🍹';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!UIHelpers.checkAuth()) return;
+            user = TokenService.getUser();
+            cart = CartService.getCart();
+            renderCart();
+            updatePaymentInfo();
+        });
+
+        // Render cart items
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const summaryContainer = document.getElementById('orderSummary');
+
+            if (cart.length === 0) {
+                document.getElementById('emptyCart').classList.remove('hidden');
+                document.querySelector('main').classList.add('hidden');
+                document.querySelector('.fixed.bottom-0').classList.add('hidden');
+                return;
+            }
+
+            let html = '';
+            let summaryHtml = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const tempText = item.customizations?.temperature === 'iced' ? 'เย็น' :
+                                item.customizations?.temperature === 'blended' ? 'ปั่น' : 'ร้อน';
+                const customText = item.customizations ?
+                    `${tempText}, หวาน${item.customizations.sweetness}%` : '';
+
+                const emoji = getProductEmoji(item.name);
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" data-index="${index}">
+                        <div class="p-4">
+                            <div class="flex gap-4">
+                                <div class="w-20 h-20 bg-gradient-to-br from-secondary-100 to-secondary-200 rounded-xl flex items-center justify-center text-4xl flex-shrink-0">${emoji}</div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-start justify-between gap-2 mb-1">
+                                        <h3 class="font-semibold text-gray-800">${item.name}</h3>
+                                        <button onclick="removeItem(${index})" class="p-1 hover:bg-red-50 rounded-lg transition">
+                                            <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mb-2">${customText}</p>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="updateQty(${index}, -1)" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 font-bold transition">-</button>
+                                            <span class="w-8 text-center font-semibold">${item.quantity}</span>
+                                            <button onclick="updateQty(${index}, 1)" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 font-bold transition">+</button>
+                                        </div>
+                                        <p class="font-bold text-primary-600">฿${itemTotal}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                summaryHtml += `<div class="flex justify-between"><span class="text-gray-500">${item.name} x${item.quantity}</span><span class="text-gray-700">฿${itemTotal}</span></div>`;
+            });
+
+            container.innerHTML = html;
+
+            const finalTotal = total - promoDiscount;
+            document.getElementById('orderSummaryItems').innerHTML = summaryHtml;
+            document.getElementById('subtotal').textContent = `฿${total}`;
+            document.getElementById('discount').textContent = promoDiscount > 0 ? `-฿${promoDiscount}` : '฿0';
+            document.getElementById('finalTotal').textContent = `฿${finalTotal}`;
+            document.getElementById('checkoutTotal').textContent = `฿${finalTotal}`;
+        }
+
+        function updateQty(index, delta) {
+            const newQty = cart[index].quantity + delta;
+            if (newQty <= 0) {
+                removeItem(index);
+            } else {
+                cart[index].quantity = newQty;
+                CartService.setCart(cart);
+                renderCart();
+            }
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            CartService.setCart(cart);
+            CartService.updateCartBadge();
+            renderCart();
+            showToast('ลบออกจากตะกร้าแล้ว');
+        }
+
+        function clearCart() {
+            if (confirm('ต้องการล้างตะกร้าทั้งหมด?')) {
+                CartService.clearCart();
+                cart = [];
+                renderCart();
+                showToast('ล้างตะกร้าแล้ว');
+            }
+        }
+
+        async function applyPromo() {
+            const code = document.querySelector('input[placeholder="ใส่โค้ดส่วนลด"]').value.trim();
+            if (!code) return;
+
+            try {
+                const total = CartService.getTotal();
+                const result = await PromoAPI.validate(code, total);
+                promoDiscount = result.discount_amount;
+                promoCode = code;
+                document.getElementById('appliedPromo').classList.remove('hidden');
+                document.getElementById('promoText').textContent = `${code} - ลด ${result.discount_type === 'percent' ? result.discount_value + '%' : '฿' + result.discount_value}`;
+                renderCart();
+                showToast('ใช้โค้ดส่วนลดสำเร็จ!');
+            } catch (error) {
+                showToast(error.message || 'โค้ดไม่ถูกต้อง');
+            }
+        }
+
+        function removePromo() {
+            promoDiscount = 0;
+            promoCode = '';
+            document.getElementById('appliedPromo').classList.add('hidden');
+            renderCart();
+            showToast('ลบโค้ดส่วนลดแล้ว');
+        }
+
+        function updatePaymentInfo() {
+            if (user) {
+                document.getElementById('walletBalance').textContent = `฿${UIHelpers.formatCurrency(user.wallet_balance)}`;
+                const creditAvail = user.credit_limit - user.credit_used;
+                document.getElementById('creditAvail').textContent = `฿${UIHelpers.formatCurrency(creditAvail)}`;
+            }
+        }
+
+        async function checkout() {
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            if (paymentMethod === 'cash') {
+                showToast('กรุณาชำระเงินที่หน้าร้าน');
+                return;
+            }
+
+            const orderItems = cart.map(item => ({
+                product_id: item.id,
+                quantity: item.quantity,
+                customizations: JSON.stringify(item.customizations || {}),
+                unit_price: item.price
+            }));
+
+            try {
+                const order = await OrdersAPI.create({
+                    items: orderItems,
+                    payment_method: paymentMethod,
+                    promo_code: promoCode || null
+                });
+
+                CartService.clearCart();
+                document.getElementById('orderNumber').textContent = order.order_number;
+                document.getElementById('successModal').classList.remove('hidden');
+            } catch (error) {
+                showToast(error.message || 'เกิดข้อผิดพลาด');
+            }
+        }
+
+        function trackOrder() {
+            window.location.href = 'orders.html';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+
+</body>
+</html>

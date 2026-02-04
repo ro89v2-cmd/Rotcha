@@ -1,0 +1,20 @@
+[Unit]
+Description=Rotcha Tea & Coffee Ordering System
+After=network.target
+
+[Service]
+User=rotcha
+Group=rotcha
+WorkingDirectory=/opt/rotcha/backend
+EnvironmentFile=/opt/rotcha/.env
+ExecStart=/opt/rotcha/venv/bin/gunicorn main:app \
+    --workers 2 \
+    --worker-class uvicorn.workers.UvicornWorker \
+    --bind 127.0.0.1:8000 \
+    --access-logfile /var/log/rotcha/access.log \
+    --error-logfile /var/log/rotcha/error.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

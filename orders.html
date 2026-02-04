@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ออเดอร์ของฉัน - My Orders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',
+                            400: '#4A7C59',
+                            500: '#2D5A3D',
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',
+                            200: '#E8DCC4',
+                            300: '#C4A77D',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-24">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <h1 class="text-lg font-bold text-gray-800 text-center">📋 ออเดอร์ของฉัน</h1>
+        </div>
+        <!-- Tabs -->
+        <div class="max-w-md mx-auto px-4 flex border-b">
+            <button data-tab="active" onclick="switchTab('active')" class="flex-1 py-3 text-sm font-medium text-primary-600 border-b-2 border-primary-500">
+                กำลังทำ (0)
+            </button>
+            <button data-tab="history" onclick="switchTab('history')" class="flex-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700">
+                ประวัติ
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-4">
+
+        <!-- Active Orders -->
+        <div id="activeOrders" class="mb-6">
+            <p class="text-center text-gray-500 py-8">กำลังโหลด...</p>
+        </div>
+
+        <!-- History Section -->
+        <h2 class="text-sm font-semibold text-gray-500 mb-3">ประวัติการสั่ง</h2>
+
+        <div id="historyOrders" class="space-y-3">
+            <!-- History orders will be rendered here -->
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+        <div class="max-w-md mx-auto px-4 py-2 flex items-center justify-around">
+            <a href="product-card.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="text-xs mt-1">หน้าแรก</span>
+            </a>
+            <a href="orders.html" class="flex flex-col items-center py-1 px-3 text-primary-500">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <span class="text-xs mt-1 font-medium">ออเดอร์</span>
+            </a>
+            <a href="cart.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600 relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span class="absolute -top-1 right-0 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">2</span>
+                <span class="text-xs mt-1">ตะกร้า</span>
+            </a>
+            <a href="wallet.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+                <span class="text-xs mt-1">Wallet</span>
+            </a>
+            <a href="login.html" class="flex flex-col items-center py-1 px-3 text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span class="text-xs mt-1">โปรไฟล์</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+
+    <script>
+        let orders = [];
+        let activeTab = 'active'; // 'active' or 'history'
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!UIHelpers.checkAuth()) return;
+            await loadOrders();
+        });
+
+        async function loadOrders() {
+            try {
+                orders = await OrdersAPI.getAll();
+                renderOrders();
+            } catch (error) {
+                console.log('Error loading orders:', error);
+            }
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const activeTabBtn = document.querySelector('[data-tab="active"]');
+            const historyTabBtn = document.querySelector('[data-tab="history"]');
+
+            if (tab === 'active') {
+                activeTabBtn.classList.add('text-primary-600', 'border-b-2', 'border-primary-500');
+                activeTabBtn.classList.remove('text-gray-500');
+                historyTabBtn.classList.remove('text-primary-600', 'border-b-2', 'border-primary-500');
+                historyTabBtn.classList.add('text-gray-500');
+            } else {
+                historyTabBtn.classList.add('text-primary-600', 'border-b-2', 'border-primary-500');
+                historyTabBtn.classList.remove('text-gray-500');
+                activeTabBtn.classList.remove('text-primary-600', 'border-b-2', 'border-primary-500');
+                activeTabBtn.classList.add('text-gray-500');
+            }
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const activeContainer = document.getElementById('activeOrders');
+            const historyContainer = document.getElementById('historyOrders');
+
+            const activeOrders = orders.filter(o => ['pending', 'preparing'].includes(o.status));
+            const historyOrders = orders.filter(o => ['ready', 'completed', 'cancelled'].includes(o.status));
+
+            // Render active orders
+            if (activeOrders.length === 0) {
+                activeContainer.innerHTML = '<p class="text-center text-gray-500 py-8">ไม่มีออเดอร์ที่กำลังทำ</p>';
+            } else {
+                activeContainer.innerHTML = activeOrders.map(order => renderActiveOrder(order)).join('');
+            }
+
+            // Render history
+            historyContainer.innerHTML = historyOrders.map(order => renderHistoryOrder(order)).join('');
+
+            // Update tab count
+            document.querySelector('[data-tab="active"]').innerHTML = `กำลังทำ (${activeOrders.length})`;
+        }
+
+        function renderActiveOrder(order) {
+            const statusText = order.status === 'pending' ? 'รอรับออเดอร์' : 'กำลังทำ';
+            const statusClass = order.status === 'pending' ? 'bg-gray-500' : 'bg-amber-500';
+
+            return `
+                <div class="bg-white rounded-2xl shadow-sm border-2 border-primary-400 overflow-hidden mb-4">
+                    <div class="bg-primary-50 px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-lg font-bold text-primary-600">${order.order_number}</span>
+                            <span class="ml-2 ${statusClass} text-white text-xs px-2 py-1 rounded-full">${statusText}</span>
+                        </div>
+                        <span class="text-sm text-gray-500">${UIHelpers.formatDate(order.created_at)}</span>
+                    </div>
+                    <div class="px-4 py-4">
+                        <div class="bg-amber-50 rounded-xl p-3 text-center">
+                            <p class="text-sm text-amber-700">${statusText}...</p>
+                            <p class="text-xs text-amber-600 mt-1">ประมาณ 3-5 นาที</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <div class="flex items-center justify-between mt-3 pt-3 border-t">
+                            <span class="font-medium text-gray-700">รวม</span>
+                            <span class="font-bold text-primary-600">฿${order.final_amount}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHistoryOrder(order) {
+            const statusBadge = order.status === 'completed' ?
+                '<span class="ml-2 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">เสร็จสิ้น</span>' :
+                '<span class="ml-2 bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full">ยกเลิก</span>';
+
+            return `
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <span class="font-bold text-gray-800">${order.order_number}</span>
+                            ${statusBadge}
+                        </div>
+                        <span class="text-xs text-gray-400">${UIHelpers.formatDate(order.created_at)}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-800">฿${order.final_amount}</span>
+                        <button onclick="reorder('${order.id}')" class="text-sm text-primary-500 font-medium hover:text-primary-600">สั่งอีกครั้ง</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function reorder(orderId) {
+            // TODO: Add items to cart
+            alert('ฟีเจอร์สั่งอีกครั้งกำลังพัฒนา');
+        }
+    </script>
+
+</body>
+</html>

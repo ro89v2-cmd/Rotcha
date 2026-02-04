@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barista Dashboard - จัดการออเดอร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',
+                            400: '#4A7C59',
+                            500: '#2D5A3D',
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',
+                            200: '#E8DCC4',
+                            300: '#C4A77D',
+                            400: '#a68a5b',
+                            500: '#8b7049',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* Pulse animation for new orders */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 3px solid #f59e0b;
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+
+        /* Slide animation */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-primary-500 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">☕</span>
+                    <div>
+                        <h1 class="text-lg font-bold">Barista Dashboard</h1>
+                        <p class="text-xs text-primary-200">จัดการออเดอร์</p>
+                    </div>
+                </div>
+
+                <!-- Status Indicator -->
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 bg-primary-600 px-3 py-1.5 rounded-full">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-sm">ร้านเปิดอยู่</span>
+                    </div>
+
+                    <!-- Profile -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-9 h-9 bg-primary-300 rounded-full flex items-center justify-center font-bold">
+                            B
+                        </div>
+                        <span class="hidden sm:block text-sm">บาริสต้า</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Navigation -->
+        <div class="bg-primary-600">
+            <div class="max-w-7xl mx-auto px-4">
+                <nav class="flex gap-1 overflow-x-auto">
+                    <a href="admin-orders.html" class="px-4 py-2 text-sm font-medium text-white bg-primary-700 rounded-t-lg">
+                        📋 ออเดอร์
+                    </a>
+                    <a href="admin-menu.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        🍽️ เมนู
+                    </a>
+                    <a href="admin-inventory.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        📦 สต็อก
+                    </a>
+                    <a href="admin-reports.html" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        📊 รายงาน
+                    </a>
+                    <a href="#" onclick="logout()" class="px-4 py-2 text-sm font-medium text-primary-200 hover:text-white hover:bg-primary-700 rounded-t-lg transition">
+                        🚪 ออก
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="bg-white border-b shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <!-- Pending Orders -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        📋
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-amber-600">5</p>
+                        <p class="text-xs text-amber-700">รอรับออเดอร์</p>
+                    </div>
+                </div>
+
+                <!-- Preparing -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        ⏳
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-blue-600">3</p>
+                        <p class="text-xs text-blue-700">กำลังทำ</p>
+                    </div>
+                </div>
+
+                <!-- Ready -->
+                <div class="bg-green-50 border border-green-200 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        ✅
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-green-600">12</p>
+                        <p class="text-xs text-green-700">เสร็จวันนี้</p>
+                    </div>
+                </div>
+
+                <!-- Revenue -->
+                <div class="bg-primary-50 border border-primary-200 rounded-xl p-3 flex items-center gap-3">
+                    <div class="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center text-white text-xl">
+                        💰
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-primary-600">฿1,450</p>
+                        <p class="text-xs text-primary-700">ยอดขายวันนี้</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- Tab Navigation -->
+        <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+            <button class="flex-shrink-0 px-5 py-2.5 bg-primary-500 text-white rounded-full font-medium flex items-center gap-2 transition">
+                <span>📋</span> รอรับ
+                <span class="bg-white text-primary-600 text-xs px-2 py-0.5 rounded-full font-bold">5</span>
+            </button>
+            <button class="flex-shrink-0 px-5 py-2.5 bg-white text-gray-700 rounded-full font-medium flex items-center gap-2 hover:bg-gray-50 transition border">
+                <span>⏳</span> กำลังทำ
+                <span class="bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full font-bold">3</span>
+            </button>
+            <button class="flex-shrink-0 px-5 py-2.5 bg-white text-gray-700 rounded-full font-medium flex items-center gap-2 hover:bg-gray-50 transition border">
+                <span>🔔</span> พร้อมรับ
+                <span class="bg-green-100 text-green-600 text-xs px-2 py-0.5 rounded-full font-bold">2</span>
+            </button>
+            <button class="flex-shrink-0 px-5 py-2.5 bg-white text-gray-700 rounded-full font-medium flex items-center gap-2 hover:bg-gray-50 transition border">
+                <span>✅</span> เสร็จแล้ว
+            </button>
+        </div>
+
+        <!-- Orders Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            <!-- Order Card 1 - NEW (with pulse) -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-400 overflow-hidden animate-slide-in">
+                <!-- Card Header -->
+                <div class="bg-amber-50 px-4 py-3 flex items-center justify-between border-b border-amber-200">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <span class="text-2xl font-bold text-amber-600">#001</span>
+                            <span class="absolute -top-1 -right-3 flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                            </span>
+                        </div>
+                        <span class="bg-amber-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                            ใหม่!
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">สมชาย ก.</p>
+                        <p class="text-xs text-gray-500">ฝ่าย IT</p>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <!-- Item 1 -->
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                ☕
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ลาเต้เย็น</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวาน 25% • นมโอ๊ต • วิปครีม</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold flex-shrink-0">
+                                        x1
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Item 2 -->
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                🍵
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ชาเขียวมัทฉะ</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานปกติ • นมสด</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold flex-shrink-0">
+                                        x2
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mt-3 p-2 bg-amber-50 rounded-lg border border-amber-200">
+                        <p class="text-xs text-amber-800 flex items-start gap-1">
+                            <span>📝</span>
+                            <span>ใส่น้ำแข็งน้อย ขอหลอดกระดาษด้วยค่ะ</span>
+                        </p>
+                    </div>
+
+                    <!-- Time & Total -->
+                    <div class="mt-4 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-1 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>2 นาทีที่แล้ว</span>
+                        </div>
+                        <p class="font-bold text-primary-600">฿160</p>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="px-4 pb-4">
+                    <button onclick="acceptOrder(this)" class="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        รับออเดอร์
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Card 2 - Pending -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="bg-gray-50 px-4 py-3 flex items-center justify-between border-b">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold text-gray-700">#002</span>
+                        <span class="bg-gray-200 text-gray-600 text-xs px-2 py-1 rounded-full font-medium">
+                            รอรับ
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">วิภา ล.</p>
+                        <p class="text-xs text-gray-500">ฝ่ายบัญชี</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                ☕
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">อเมริกาโน่ร้อน</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">ไม่หวาน</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-1 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>5 นาทีที่แล้ว</span>
+                        </div>
+                        <p class="font-bold text-primary-600">฿35</p>
+                    </div>
+                </div>
+
+                <div class="px-4 pb-4">
+                    <button onclick="acceptOrder(this)" class="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        รับออเดอร์
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Card 3 - Preparing (Blue) -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-blue-400 overflow-hidden">
+                <div class="bg-blue-50 px-4 py-3 flex items-center justify-between border-b border-blue-200">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold text-blue-600">#003</span>
+                        <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
+                            <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            กำลังทำ
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">ประภา ส.</p>
+                        <p class="text-xs text-gray-500">ฝ่าย HR</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                🧋
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">คาปูชิโน่เย็น</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวาน 50% • ช็อตเพิ่ม</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                🍫
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">มอคค่าร้อน</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานปกติ • วิปครีม</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timer -->
+                    <div class="mt-4 p-3 bg-blue-50 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-blue-700">เวลาทำ:</span>
+                            <span class="text-lg font-bold text-blue-600" id="timer-003">02:34</span>
+                        </div>
+                        <div class="mt-2 h-2 bg-blue-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 rounded-full transition-all" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-1 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>8 นาทีที่แล้ว</span>
+                        </div>
+                        <p class="font-bold text-primary-600">฿120</p>
+                    </div>
+                </div>
+
+                <div class="px-4 pb-4">
+                    <button onclick="markReady(this)" class="w-full py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        พร้อมรับแล้ว
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Card 4 - Ready (Green) -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-green-400 overflow-hidden">
+                <div class="bg-green-50 px-4 py-3 flex items-center justify-between border-b border-green-200">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold text-green-600">#004</span>
+                        <span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
+                            🔔 พร้อมรับ
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">นันทนา ว.</p>
+                        <p class="text-xs text-gray-500">ฝ่ายการตลาด</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                ☕
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ลาเต้ร้อน</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานน้อย • นมอัลมอนด์</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Waiting for pickup -->
+                    <div class="mt-4 p-3 bg-green-50 rounded-xl border border-green-200">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-green-700 flex items-center gap-2">
+                                <span class="animate-bounce">👋</span>
+                                รอลูกค้ามารับ
+                            </span>
+                            <span class="text-sm font-medium text-green-600">00:45</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-1 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>12 นาทีที่แล้ว</span>
+                        </div>
+                        <p class="font-bold text-primary-600">฿60</p>
+                    </div>
+                </div>
+
+                <div class="px-4 pb-4 flex gap-2">
+                    <button onclick="notifyCustomer()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl flex items-center justify-center gap-2 transition">
+                        <span>🔔</span>
+                        แจ้งอีกครั้ง
+                    </button>
+                    <button onclick="completeOrder(this)" class="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        รับแล้ว
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Card 5 - Pre-order -->
+            <div class="bg-white rounded-2xl shadow-sm border border-purple-300 overflow-hidden">
+                <div class="bg-purple-50 px-4 py-3 flex items-center justify-between border-b border-purple-200">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold text-purple-600">#005</span>
+                        <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
+                            ⏰ Pre-order
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">พิชัย ม.</p>
+                        <p class="text-xs text-gray-500">ฝ่ายขาย</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                ☕
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">คาปูชิโน่ร้อน</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานปกติ</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scheduled Time -->
+                    <div class="mt-4 p-3 bg-purple-50 rounded-xl border border-purple-200">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-purple-700">กำหนดรับ:</span>
+                            <span class="text-lg font-bold text-purple-600">10:30 น.</span>
+                        </div>
+                        <p class="text-xs text-purple-600 mt-1">อีก 25 นาที</p>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-sm">
+                        <div class="flex items-center gap-1 text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>สั่งเมื่อ 08:45</span>
+                        </div>
+                        <p class="font-bold text-primary-600">฿50</p>
+                    </div>
+                </div>
+
+                <div class="px-4 pb-4">
+                    <button class="w-full py-3 bg-gray-200 text-gray-500 font-semibold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        รอถึงเวลา
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Card 6 - Multiple items -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="bg-gray-50 px-4 py-3 flex items-center justify-between border-b">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl font-bold text-gray-700">#006</span>
+                        <span class="bg-gray-200 text-gray-600 text-xs px-2 py-1 rounded-full font-medium">
+                            รอรับ
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-800">สุดา พ.</p>
+                        <p class="text-xs text-gray-500">ฝ่ายบริหาร</p>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="space-y-3">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                ☕
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">อเมริกาโน่เย็น</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวาน 25%</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x2</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                🍵
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ชาเขียวเย็น</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานปกติ</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center text-2xl flex-shrink-0">
+                                🧋
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800">ชาไทยปั่น</h4>
+                                        <p class="text-xs text-gray-500 mt-0.5">หวานมาก • ไข่มุก</p>
+                                    </div>
+                                    <span class="bg-gray-100 text-gray-700 text-sm px-2 py-0.5 rounded font-bold">x1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="mt-4 pt-3 border-t border-dashed flex items-center justify-between">
+                        <span class="text-sm text-gray-500">รวม 4 แก้ว</span>
+                        <p class="font-bold text-lg text-primary-600">฿195</p>
+                    </div>
+
+                    <div class="mt-2 flex items-center gap-1 text-sm text-gray-500">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>3 นาทีที่แล้ว</span>
+                    </div>
+                </div>
+
+                <div class="px-4 pb-4">
+                    <button onclick="acceptOrder(this)" class="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        รับออเดอร์
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Floating Action Button - Quick Actions -->
+    <div class="fixed bottom-6 right-6 flex flex-col gap-3">
+        <button onclick="toggleSound()" class="w-14 h-14 bg-white shadow-lg rounded-full flex items-center justify-center text-2xl hover:bg-gray-50 transition border" title="เสียงแจ้งเตือน">
+            🔔
+        </button>
+        <button onclick="openSettings()" class="w-14 h-14 bg-primary-500 shadow-lg rounded-full flex items-center justify-center text-white hover:bg-primary-600 transition" title="ตั้งค่า">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg hidden z-50 animate-slide-in">
+        <span id="toast-message">รับออเดอร์แล้ว!</span>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div id="orderDetailModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeOrderDetail()"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white p-4 border-b flex items-center justify-between">
+                <h2 class="text-xl font-bold text-gray-800">รายละเอียดออเดอร์ #001</h2>
+                <button onclick="closeOrderDetail()" class="p-2 hover:bg-gray-100 rounded-full transition">
+                    <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4">
+                <!-- Customer Info -->
+                <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl mb-4">
+                    <div class="w-14 h-14 bg-primary-100 rounded-full flex items-center justify-center text-xl font-bold text-primary-600">
+                        ส
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">สมชาย การดี</h3>
+                        <p class="text-sm text-gray-500">ฝ่าย IT • รหัส EMP-001</p>
+                        <p class="text-sm text-gray-500">📱 081-234-5678</p>
+                    </div>
+                </div>
+
+                <!-- Payment Info -->
+                <div class="flex items-center justify-between p-3 bg-green-50 rounded-xl mb-4">
+                    <span class="text-sm text-green-700">วิธีชำระเงิน</span>
+                    <span class="font-medium text-green-700">💳 Wallet (ชำระแล้ว)</span>
+                </div>
+
+                <!-- Order Items Detail -->
+                <h4 class="font-semibold text-gray-800 mb-3">รายการสั่ง</h4>
+                <div class="space-y-3 mb-4">
+                    <div class="p-3 bg-gray-50 rounded-xl">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-medium">ลาเต้เย็น x1</span>
+                            <span class="text-primary-600">฿60</span>
+                        </div>
+                        <div class="text-xs text-gray-500 space-y-1">
+                            <p>• ประเภท: เย็น (+฿5)</p>
+                            <p>• ความหวาน: 25%</p>
+                            <p>• นม: นมโอ๊ต (+฿15)</p>
+                            <p>• เพิ่ม: วิปครีม (+฿10)</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-xl">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-medium">ชาเขียวมัทฉะ x2</span>
+                            <span class="text-primary-600">฿100</span>
+                        </div>
+                        <div class="text-xs text-gray-500 space-y-1">
+                            <p>• ประเภท: เย็น (+฿5 x2)</p>
+                            <p>• ความหวาน: ปกติ (50%)</p>
+                            <p>• นม: นมสด</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total -->
+                <div class="border-t pt-4">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-500">ยอดรวม</span>
+                        <span>฿160</span>
+                    </div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-500">ส่วนลด</span>
+                        <span class="text-green-600">-฿0</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-lg">
+                        <span>รวมทั้งหมด</span>
+                        <span class="text-primary-600">฿160</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Accept order
+        function acceptOrder(button) {
+            const card = button.closest('.rounded-2xl');
+            card.classList.remove('border-amber-400', 'border-gray-200');
+            card.classList.add('border-blue-400');
+            card.querySelector('.bg-amber-50, .bg-gray-50')?.classList.replace('bg-amber-50', 'bg-blue-50');
+            card.querySelector('.bg-amber-50, .bg-gray-50')?.classList.replace('bg-gray-50', 'bg-blue-50');
+
+            button.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                กำลังทำ...
+            `;
+            button.classList.remove('bg-primary-500', 'hover:bg-primary-600');
+            button.classList.add('bg-blue-500', 'hover:bg-blue-600');
+            button.onclick = () => markReady(button);
+
+            showToast('รับออเดอร์แล้ว! ☕');
+        }
+
+        // Mark as ready
+        function markReady(button) {
+            const card = button.closest('.rounded-2xl');
+            card.classList.remove('border-blue-400');
+            card.classList.add('border-green-400');
+
+            button.innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                รับแล้ว
+            `;
+            button.classList.remove('bg-blue-500', 'hover:bg-blue-600', 'bg-green-500', 'hover:bg-green-600');
+            button.classList.add('bg-green-500', 'hover:bg-green-600');
+            button.onclick = () => completeOrder(button);
+
+            showToast('แจ้งลูกค้าแล้ว! 🔔');
+        }
+
+        // Complete order
+        function completeOrder(button) {
+            const card = button.closest('.rounded-2xl');
+            card.style.opacity = '0.5';
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                card.style.display = 'none';
+            }, 300);
+
+            showToast('ออเดอร์เสร็จสิ้น! ✅');
+        }
+
+        // Notify customer again
+        function notifyCustomer() {
+            showToast('ส่งการแจ้งเตือนแล้ว! 🔔');
+        }
+
+        // Toggle sound
+        let soundEnabled = true;
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = event.target.closest('button');
+            btn.textContent = soundEnabled ? '🔔' : '🔕';
+            showToast(soundEnabled ? 'เปิดเสียงแจ้งเตือน' : 'ปิดเสียงแจ้งเตือน');
+        }
+
+        // Settings
+        function openSettings() {
+            showToast('เปิดการตั้งค่า...');
+        }
+
+        // Order detail modal
+        function openOrderDetail() {
+            document.getElementById('orderDetailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderDetail() {
+            document.getElementById('orderDetailModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Timer simulation
+        let seconds = 154; // 02:34
+        setInterval(() => {
+            seconds++;
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            const timer = document.getElementById('timer-003');
+            if (timer) {
+                timer.textContent = `${mins}:${secs}`;
+            }
+        }, 1000);
+
+        // Simulate new order notification
+        setTimeout(() => {
+            if (soundEnabled) {
+                // Play sound if available
+            }
+        }, 5000);
+    </script>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+    <script>
+        let allOrders = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!UIHelpers.checkAuth()) return;
+            if (!UIHelpers.checkAdmin()) return;
+            await loadOrders();
+        });
+
+        async function loadOrders() {
+            try {
+                allOrders = await OrdersAPI.getAll();
+                updateOrderCounts();
+            } catch (error) {
+                console.log('Error loading orders:', error);
+            }
+        }
+
+        function updateOrderCounts() {
+            const pending = allOrders.filter(o => o.status === 'pending').length;
+            const preparing = allOrders.filter(o => o.status === 'preparing').length;
+            const ready = allOrders.filter(o => o.status === 'ready').length;
+
+            document.querySelectorAll('.order-count-pending').forEach(el => el.textContent = pending);
+            document.querySelectorAll('.order-count-preparing').forEach(el => el.textContent = preparing);
+            document.querySelectorAll('.order-count-ready').forEach(el => el.textContent = ready);
+        }
+
+        async function updateOrderStatusAPI(orderId, newStatus) {
+            try {
+                await OrdersAPI.updateStatus(orderId, newStatus);
+                await loadOrders();
+            } catch (error) {
+                console.log('Error updating order:', error);
+            }
+        }
+
+        function logout() {
+            TokenService.logout();
+        }
+    </script>
+
+</body>
+</html>

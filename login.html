@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - ระบบสั่งเครื่องดื่ม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f7f2',
+                            100: '#dcede1',
+                            200: '#bcdbc6',
+                            300: '#6B9B7A',
+                            400: '#4A7C59',
+                            500: '#2D5A3D',
+                            600: '#244a32',
+                            700: '#1d3b28',
+                        },
+                        secondary: {
+                            50: '#fdfaf6',
+                            100: '#F5E6D3',
+                            200: '#E8DCC4',
+                            300: '#C4A77D',
+                            400: '#a68a5b',
+                            500: '#8b7049',
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Sarabun', sans-serif; }
+
+        /* Background pattern */
+        .bg-pattern {
+            background-color: #f0f7f2;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234A7C59' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Steam animation */
+        @keyframes steam {
+            0% { opacity: 0; transform: translateY(0) scale(1); }
+            50% { opacity: 0.8; }
+            100% { opacity: 0; transform: translateY(-20px) scale(1.5); }
+        }
+        .steam {
+            animation: steam 2s ease-out infinite;
+        }
+        .steam:nth-child(2) { animation-delay: 0.3s; }
+        .steam:nth-child(3) { animation-delay: 0.6s; }
+
+        /* Input focus animation */
+        .input-focus-effect:focus {
+            box-shadow: 0 0 0 4px rgba(74, 124, 89, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md">
+
+        <!-- Logo & Branding -->
+        <div class="text-center mb-8">
+            <!-- Animated Coffee Cup -->
+            <div class="relative inline-block mb-4">
+                <div class="text-7xl animate-float">☕</div>
+                <!-- Steam effect -->
+                <div class="absolute -top-2 left-1/2 -translate-x-1/2 flex gap-1">
+                    <div class="w-2 h-4 bg-gray-300 rounded-full steam opacity-0"></div>
+                    <div class="w-2 h-4 bg-gray-300 rounded-full steam opacity-0"></div>
+                    <div class="w-2 h-4 bg-gray-300 rounded-full steam opacity-0"></div>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold text-primary-500 mb-1">Office Coffee</h1>
+            <p class="text-gray-500">ระบบสั่งเครื่องดื่มภายในองค์กร</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+
+            <!-- Tab Switcher -->
+            <div class="flex bg-gray-100 rounded-xl p-1 mb-6">
+                <button id="tab-employee" onclick="switchTab('employee')" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition bg-white text-primary-600 shadow-sm">
+                    👤 พนักงาน
+                </button>
+                <button id="tab-admin" onclick="switchTab('admin')" class="flex-1 py-2.5 px-4 rounded-lg font-medium text-sm transition text-gray-500 hover:text-gray-700">
+                    ☕ บาริสต้า/แอดมิน
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+
+                <!-- Email Field -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        อีเมล
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </span>
+                        <input
+                            type="email"
+                            id="employeeId"
+                            placeholder="example@company.com"
+                            class="w-full pl-12 pr-4 py-3.5 border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:border-primary-400 input-focus-effect transition"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        รหัสผ่าน
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </span>
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="••••••••"
+                            class="w-full pl-12 pr-12 py-3.5 border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:border-primary-400 input-focus-effect transition"
+                            required
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword()"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition"
+                        >
+                            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PIN Option (Alternative) -->
+                <div id="pinOption" class="mb-4 hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        หรือใช้ PIN 4 หลัก
+                    </label>
+                    <div class="flex gap-3 justify-center">
+                        <input type="text" maxlength="1" class="w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 input-focus-effect transition" oninput="moveToNext(this, 1)">
+                        <input type="text" maxlength="1" class="w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 input-focus-effect transition" oninput="moveToNext(this, 2)">
+                        <input type="text" maxlength="1" class="w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 input-focus-effect transition" oninput="moveToNext(this, 3)">
+                        <input type="text" maxlength="1" class="w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 input-focus-effect transition" oninput="moveToNext(this, 4)">
+                    </div>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-400">
+                        <span class="text-sm text-gray-600">จดจำฉันไว้</span>
+                    </label>
+                    <a href="#" onclick="showForgotPassword()" class="text-sm text-primary-500 hover:text-primary-600 font-medium">
+                        ลืมรหัสผ่าน?
+                    </a>
+                </div>
+
+                <!-- Login Button -->
+                <button
+                    type="submit"
+                    id="loginBtn"
+                    class="w-full py-4 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-primary-500/25"
+                >
+                    <span>เข้าสู่ระบบ</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </button>
+
+            </form>
+
+            <!-- Divider -->
+            <div class="flex items-center gap-4 my-6">
+                <div class="flex-1 h-px bg-gray-200"></div>
+                <span class="text-sm text-gray-400">หรือ</span>
+                <div class="flex-1 h-px bg-gray-200"></div>
+            </div>
+
+            <!-- Quick Login Options -->
+            <div class="space-y-3">
+                <!-- LINE Login -->
+                <button onclick="loginWithLine()" class="w-full py-3.5 bg-[#06C755] hover:bg-[#05b34d] text-white font-medium rounded-xl flex items-center justify-center gap-3 transition active:scale-[0.98]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 5.82 2 10.5c0 3.59 2.94 6.68 7.17 7.77-.1-.87-.19-2.21.04-3.16.21-.86 1.33-5.5 1.33-5.5s-.34-.67-.34-1.66c0-1.56.91-2.72 2.04-2.72.96 0 1.42.72 1.42 1.58 0 .96-.61 2.4-.93 3.73-.27 1.11.56 2.01 1.65 2.01 1.98 0 3.5-2.09 3.5-5.1 0-2.67-1.92-4.53-4.66-4.53-3.18 0-5.04 2.38-5.04 4.84 0 .96.37 1.99.83 2.55.09.11.1.21.07.32-.08.34-.27 1.11-.31 1.26-.05.21-.17.25-.39.15-1.45-.68-2.36-2.79-2.36-4.49 0-3.65 2.65-7.01 7.65-7.01 4.02 0 7.14 2.87 7.14 6.7 0 3.99-2.52 7.21-6.02 7.21-1.17 0-2.28-.61-2.66-1.33l-.72 2.76c-.26 1.01-.97 2.28-1.45 3.05 1.09.34 2.24.52 3.44.52 5.52 0 10-3.82 10-8.5S17.52 2 12 2z"/>
+                    </svg>
+                    <span>เข้าสู่ระบบด้วย LINE</span>
+                </button>
+
+                <!-- Microsoft Login (for corporate) -->
+                <button onclick="loginWithMicrosoft()" class="w-full py-3.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl flex items-center justify-center gap-3 transition active:scale-[0.98]">
+                    <svg class="w-5 h-5" viewBox="0 0 21 21">
+                        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                    </svg>
+                    <span>เข้าสู่ระบบด้วย Microsoft</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6">
+            <p class="text-sm text-gray-500">
+                ยังไม่มีบัญชี?
+                <a href="register.html" class="text-primary-500 hover:text-primary-600 font-medium">
+                    สมัครสมาชิก
+                </a>
+            </p>
+        </div>
+
+        <!-- Version -->
+        <div class="text-center mt-4">
+            <p class="text-xs text-gray-400">v1.0.0 • Office Coffee System</p>
+        </div>
+
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+        <div class="text-center">
+            <div class="text-6xl mb-4 animate-bounce">☕</div>
+            <p class="text-gray-600 font-medium">กำลังเข้าสู่ระบบ...</p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+            <div class="text-center mb-6">
+                <div class="text-5xl mb-3">🔐</div>
+                <h2 class="text-xl font-bold text-gray-800">ลืมรหัสผ่าน?</h2>
+                <p class="text-sm text-gray-500 mt-1">กรอกรหัสพนักงานเพื่อรีเซ็ตรหัสผ่าน</p>
+            </div>
+
+            <div class="mb-4">
+                <input
+                    type="text"
+                    placeholder="รหัสพนักงาน (เช่น EMP-001)"
+                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-primary-400 input-focus-effect transition"
+                >
+            </div>
+
+            <button onclick="sendResetLink()" class="w-full py-3 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-xl transition mb-3">
+                ส่งลิงก์รีเซ็ตรหัสผ่าน
+            </button>
+
+            <button onclick="closeForgotModal()" class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition">
+                ยกเลิก
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg hidden z-50 flex items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-message">ข้อความ</span>
+    </div>
+
+    <!-- API Service -->
+    <script src="js/api.js"></script>
+
+    <script>
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            if (TokenService.isLoggedIn()) {
+                const user = TokenService.getUser();
+                if (user.role === 'employee') {
+                    window.location.href = 'product-card.html';
+                } else {
+                    window.location.href = 'admin-orders.html';
+                }
+            }
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            const employeeTab = document.getElementById('tab-employee');
+            const adminTab = document.getElementById('tab-admin');
+
+            if (tab === 'employee') {
+                employeeTab.classList.add('bg-white', 'text-primary-600', 'shadow-sm');
+                employeeTab.classList.remove('text-gray-500');
+                adminTab.classList.remove('bg-white', 'text-primary-600', 'shadow-sm');
+                adminTab.classList.add('text-gray-500');
+            } else {
+                adminTab.classList.add('bg-white', 'text-primary-600', 'shadow-sm');
+                adminTab.classList.remove('text-gray-500');
+                employeeTab.classList.remove('bg-white', 'text-primary-600', 'shadow-sm');
+                employeeTab.classList.add('text-gray-500');
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                `;
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                `;
+            }
+        }
+
+        // PIN input auto-focus
+        function moveToNext(input, index) {
+            if (input.value.length === 1 && index < 4) {
+                input.nextElementSibling?.focus();
+            }
+        }
+
+        // Handle login - Connected to API
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('employeeId').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            // Show loading
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>กำลังเข้าสู่ระบบ...</span>
+            `;
+
+            try {
+                const response = await AuthAPI.login(email, password);
+                loadingOverlay.classList.remove('hidden');
+
+                setTimeout(() => {
+                    // Redirect based on role
+                    if (response.user.role === 'employee') {
+                        window.location.href = 'product-card.html';
+                    } else {
+                        window.location.href = 'admin-orders.html';
+                    }
+                }, 1000);
+
+            } catch (error) {
+                showToast('❌', error.message || 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = `
+                    <span>เข้าสู่ระบบ</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                `;
+            }
+        }
+
+        // Social login
+        function loginWithLine() {
+            showToast('ℹ️', 'LINE Login ยังไม่เปิดใช้งาน กรุณาใช้อีเมล');
+        }
+
+        function loginWithMicrosoft() {
+            showToast('ℹ️', 'Microsoft Login ยังไม่เปิดใช้งาน กรุณาใช้อีเมล');
+        }
+
+        // Forgot password
+        function showForgotPassword() {
+            document.getElementById('forgotModal').classList.remove('hidden');
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgotModal').classList.add('hidden');
+        }
+
+        function sendResetLink() {
+            closeForgotModal();
+            showToast('📧', 'ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลแล้ว');
+        }
+
+        // Show register info
+        function showRegister() {
+            showToast('ℹ️', 'กรุณาติดต่อฝ่าย HR เพื่อสร้างบัญชี');
+        }
+
+        // Toast notification
+        function showToast(icon, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Demo credentials hint
+        console.log('========================================');
+        console.log('   Rotcha - Demo Credentials');
+        console.log('========================================');
+        console.log('Admin:    admin@rotcha.com / admin123');
+        console.log('Barista:  barista@rotcha.com / barista123');
+        console.log('Employee: employee@rotcha.com / employee123');
+        console.log('========================================');
+        console.log('Note: Start the backend server first!');
+        console.log('Run: start-server.bat');
+        console.log('========================================');
+    </script>
+
+</body>
+</html>
